@@ -307,10 +307,10 @@ f.addEventListener('submit',async e=>{
           comercial:(typeof comercial!=='undefined'?comercial:''),origen,datos:{nombre:v('nombre').value,telefono:tel,poblacion:v('poblacion').value,
           tipo_cliente:v('tipo_cliente').value,dia_y_franja:[v('dia').value,v('franja').value].filter(Boolean).join(', '),email:v('email').value,web:v('web').value,
           consentimiento_llamada:true,consentimiento_ofertas:v('consentimiento_ofertas').checked}})});
-        if(!r.ok)throw 0;
+        if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error([j.error,j.detalle].filter(Boolean).join(' – '))}
         f.remove();const t='¡Hecho! Un asesor te llamará'+(v('franja').value?' en la franja que has elegido':'')+'. Si quieres adelantar el estudio, sube tu factura en el formulario de la página.';
         pinta(t,'bot');hist.push({role:'assistant',content:t});
-      }catch{err.hidden=false;err.textContent='No se pudo enviar. Inténtalo de nuevo o escríbenos a wiwienergia@gmail.com.';b.disabled=false;b.textContent='Pedir llamada'}
+      }catch(e){err.hidden=false;err.textContent='No se pudo enviar. Inténtalo de nuevo o escríbenos a wiwienergia@gmail.com.'+(e&&e.message?' ('+e.message+')':'');b.disabled=false;b.textContent='Pedir llamada'}
     };
   }
   async function manda(t){

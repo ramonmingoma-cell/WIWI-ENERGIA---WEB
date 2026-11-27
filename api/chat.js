@@ -55,7 +55,7 @@ const esc = s => String(s ?? '').replace(/[<>&"]/g, '').slice(0, 500);
 async function avisarPorEmail(c, comercial, origen) {
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_DESTINO) {
     console.error('Chat: faltan RESEND_API_KEY o EMAIL_DESTINO');
-    return false;
+    return 'Faltan variables RESEND_API_KEY o EMAIL_DESTINO en Vercel';
   }
   const fecha = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
   const r = await fetch('https://api.resend.com/emails', {
@@ -75,8 +75,13 @@ Cuándo llamar: ${esc(c.dia_y_franja) || '-'}<br>Comercial: ${comercial || 'dire
 Acepta futuras ofertas de WIWI: ${c.consentimiento_ofertas ? 'SÍ' : 'NO'}</p>`
     })
   });
-  if (!r.ok) console.error('Chat: Resend respondió ' + r.status + ': ' + (await r.text()).slice(0, 300));
-  return r.ok;
+  if (!r.ok) {
+    const det = (await r.text()).slice(0, 300);
+    console.error('Chat: Resend respondió ' + r.status + ': ' + det);
+    let msg = ''; try { msg = JSON.parse(det).message || ''; } catch {}
+    return 'Resend ' + r.status + (msg ? ': ' + msg : '');
+  }
+  return true;
 }
 
 async function preguntarAClaude(mensajes) {
@@ -115,7 +120,7 @@ export default async function handler(req, res) {
     if (!/^\+?\d{9,15}$/.test(String(c.telefono || '').replace(/[\s.-]/g, ''))) return res.status(400).json({ error: 'Teléfono no válido' });
     const ok = await avisarPorEmail({ ...c, consentimiento_llamada: true, consentimiento_ofertas: !!c.consentimiento_ofertas,
       resumen: 'Solicitud de llamada desde el formulario del chat' }, comercial, origen);
-    return ok ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'Error de envío' });
+    return ok === true ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'Error de envío', detalle: String(ok) });
   }
 
   // Solo texto, alternando cliente/asistente, empezando por el cliente
