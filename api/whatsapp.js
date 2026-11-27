@@ -190,6 +190,17 @@ export default async function handler(req, res) {
     const q = req.query || {};
     if (q['hub.mode'] === 'subscribe' && process.env.WHATSAPP_VERIFY_TOKEN && q['hub.verify_token'] === process.env.WHATSAPP_VERIFY_TOKEN)
       return res.status(200).send(String(q['hub.challenge'] || ''));
+    // Herramienta de ayuda: suscribir la cuenta de WhatsApp (WABA) a la app y ver su estado
+    // /api/whatsapp?accion=suscribir&clave=<WHATSAPP_VERIFY_TOKEN>&waba=<id de la cuenta>
+    if (q.accion === 'suscribir' && process.env.WHATSAPP_VERIFY_TOKEN && q.clave === process.env.WHATSAPP_VERIFY_TOKEN && /^\d+$/.test(String(q.waba || ''))) {
+      const h = { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` };
+      const sus = await (await fetch(`${GRAPH}/${q.waba}/subscribed_apps`, { method: 'POST', headers: h })).json().catch(e => ({ error: e.message }));
+      const estado = await (await fetch(`${GRAPH}/${q.waba}/subscribed_apps`, { headers: h })).json().catch(e => ({ error: e.message }));
+      const ok = sus.success === true;
+      return res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(
+        `<meta name="viewport" content="width=device-width"><div style="font:18px Arial;padding:24px"><h2>${ok ? '✅ Suscripción hecha' : '❌ No se pudo suscribir'}</h2>` +
+        `<pre style="white-space:pre-wrap;font-size:13px">${esc(JSON.stringify({ suscribir: sus, apps_suscritas: estado }, null, 1)).replace(/,/g, ',\n')}</pre></div>`);
+    }
     return res.status(403).send('Token de verificación incorrecto');
   }
   if (req.method !== 'POST') return res.status(405).end();
