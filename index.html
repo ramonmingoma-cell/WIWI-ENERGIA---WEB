@@ -91,6 +91,14 @@ button:disabled{opacity:.6;cursor:wait}
 .wi-pie{display:flex;gap:8px;padding:10px;border-top:1px solid var(--borde)}
 .wi-pie input{flex:1;margin:0}
 .wi-pie button{margin:0;width:auto;padding:10px 16px;font-size:15px}
+.wi-form{align-self:stretch;background:var(--caja);border:1px solid var(--borde);border-radius:14px;padding:12px;display:grid;gap:8px}
+.wi-form b{font-size:14.5px}
+.wi-form input,.wi-form select{padding:9px 10px;font-size:14.5px;border-radius:10px}
+.wi-form .wi-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wi-form label.wi-chk{display:flex;gap:8px;align-items:flex-start;margin:0;font-weight:400;font-size:12.5px;line-height:1.4;color:var(--gris)}
+.wi-form label.wi-chk input{width:auto;margin-top:2px;accent-color:var(--icono)}
+.wi-form button{margin:2px 0 0;padding:11px;font-size:15px}
+.wi-form .wi-err{margin:0;color:#c0392b;font-size:13px;font-weight:700}
 .wi-legal{margin:0;padding:0 12px 10px;font-size:11px;color:var(--gris)}
 @media(max-width:600px){.wi-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.wi-abrir{right:12px;bottom:12px}}
 @media(max-width:340px){.botones{grid-template-columns:1fr}}
@@ -249,7 +257,7 @@ f.addEventListener('submit',async e=>{
   <div class="wi-msgs" id="wiMsgs" aria-live="polite"></div>
   <div class="wi-rap" id="wiRap">
     <button type="button" data-a="factura">Subir mi factura</button>
-    <button type="button" data-t="Quiero que me llame un asesor">Que me llamen</button>
+    <button type="button" data-a="llamada">Que me llamen</button>
     <button type="button" data-t="¿Cuánto cuesta el estudio?">¿Cuánto cuesta?</button>
   </div>
   <div class="wi-pie" id="wiForm">
@@ -272,6 +280,39 @@ f.addEventListener('submit',async e=>{
   abrir.onclick=()=>panel.hidden?abre():cierra();
   $('wiCerrar').onclick=cierra;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cierra()});
+  function formLlamada(){
+    if(msgs.querySelector('.wi-form'))return msgs.querySelector('.wi-form').scrollIntoView({block:'nearest'});
+    const f=document.createElement('div');f.className='wi-form';
+    f.innerHTML='<b>Te llamamos</b>'+
+      '<input name="nombre" placeholder="Nombre y apellidos o negocio" autocomplete="name" maxlength="120">'+
+      '<input name="telefono" type="tel" placeholder="Teléfono" autocomplete="tel" maxlength="20">'+
+      '<div class="wi-2"><input name="poblacion" placeholder="Población" maxlength="80">'+
+      '<select name="tipo_cliente"><option value="">Es para…</option><option>Casa</option><option>Bar o restaurante</option><option>Comercio</option><option>Taller o industria</option><option>Oficina o despacho</option><option>Otro negocio</option></select></div>'+
+      '<div class="wi-2"><select name="dia"><option value="">Día</option><option>Hoy</option><option>Mañana</option><option>Cualquier día</option></select>'+
+      '<select name="franja"><option value="">Franja</option><option>9:00-11:00</option><option>11:00-13:00</option><option>13:00-15:00</option><option>16:00-18:00</option><option>18:00-20:00</option></select></div>'+
+      '<input name="email" type="email" placeholder="Correo (opcional)" autocomplete="email" maxlength="120">'+
+      '<input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+      '<label class="wi-chk"><input type="checkbox" name="consentimiento_llamada"><span>Autorizo a WIWI Energía a llamarme a este número para explicarme mi estudio y ofertas de luz. <a href="#privacidad">Protección de datos</a></span></label>'+
+      '<label class="wi-chk"><input type="checkbox" name="consentimiento_ofertas"><span>Quiero recibir futuras ofertas de WIWI (opcional).</span></label>'+
+      '<p class="wi-err" hidden></p><button type="button">Pedir llamada</button>';
+    msgs.appendChild(f);msgs.scrollTop=msgs.scrollHeight;
+    const v=n=>f.querySelector('[name='+n+']'),err=f.querySelector('.wi-err'),b=f.querySelector('button');
+    b.onclick=async()=>{
+      const tel=v('telefono').value.replace(/[\s.-]/g,'');
+      const fallo=!v('nombre').value.trim()?'Escribe tu nombre.':!/^\+?\d{9,15}$/.test(tel)?'Revisa el teléfono.':!v('consentimiento_llamada').checked?'Marca la casilla para autorizar la llamada.':'';
+      err.hidden=!fallo;err.textContent=fallo;if(fallo)return;
+      b.disabled=true;b.textContent='Enviando…';
+      try{
+        const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'llamada',
+          comercial:(typeof comercial!=='undefined'?comercial:''),origen,datos:{nombre:v('nombre').value,telefono:tel,poblacion:v('poblacion').value,
+          tipo_cliente:v('tipo_cliente').value,dia_y_franja:[v('dia').value,v('franja').value].filter(Boolean).join(', '),email:v('email').value,web:v('web').value,
+          consentimiento_llamada:true,consentimiento_ofertas:v('consentimiento_ofertas').checked}})});
+        if(!r.ok)throw 0;
+        f.remove();const t='¡Hecho! Un asesor te llamará'+(v('franja').value?' en la franja que has elegido':'')+'. Si quieres adelantar el estudio, sube tu factura en el formulario de la página.';
+        pinta(t,'bot');hist.push({role:'assistant',content:t});
+      }catch{err.hidden=false;err.textContent='No se pudo enviar. Inténtalo de nuevo o escríbenos a wiwienergia@gmail.com.';b.disabled=false;b.textContent='Pedir llamada'}
+    };
+  }
   async function manda(t){
     t=t.trim();if(!t||ocupado)return;
     ocupado=true;env.disabled=true;pinta(t,'yo');hist.push({role:'user',content:t});txt.value='';
@@ -281,7 +322,7 @@ f.addEventListener('submit',async e=>{
         body:JSON.stringify({mensajes:hist,comercial:(typeof comercial!=='undefined'?comercial:''),origen})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.respuesta)throw new Error(j.error||'');
-      esp.remove();pinta(j.respuesta,'bot');hist.push({role:'assistant',content:j.respuesta});
+      esp.remove();pinta(j.respuesta,'bot');hist.push({role:'assistant',content:j.respuesta});if(j.formulario)formLlamada();
     }catch(e){esp.remove();hist.pop();
       pinta(e.message.includes('Demasiados')?e.message:'Ahora mismo no puedo responder. Puedes subir tu factura en el formulario o escribirnos a wiwienergia@gmail.com.','bot')}
     ocupado=false;env.disabled=false;
@@ -292,6 +333,7 @@ f.addEventListener('submit',async e=>{
     if(b.dataset.a==='factura'){if(matchMedia('(max-width:600px)').matches)cierra();
       $('f').scrollIntoView({behavior:'smooth',block:'start'});
       pinta('Perfecto: en el formulario "Envíanos tu factura" puedes subir el PDF, hacer una foto o elegirla de la galería. Si tienes dudas, aquí sigo.','bot');}
+    else if(b.dataset.a==='llamada'){pinta('Rellena estos datos y un asesor te llamará.','bot');formLlamada()}
     else manda(b.dataset.t)};
   try{if(new URLSearchParams(location.search).get('chat')==='1')abre()}catch{}
 })();

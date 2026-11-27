@@ -1,5 +1,5 @@
 // Agente "Wi" de WIWI Energía: recibe la conversación del chat de la web,
-// pregunta a Claude y, cuando el cliente pide una llamada, te avisa por email (Resend).
+// pregunta a Claude y muestra el formulario "Que me llamen", que te avisa por email (Resend).
 // Variables de entorno en Vercel:
 //   ANTHROPIC_API_KEY -> clave de la API de Claude (console.anthropic.com)
 //   ANTHROPIC_MODEL   -> (opcional) modelo; por defecto claude-haiku-5-5
@@ -23,13 +23,7 @@ QUÉ HACE WIWI
 TU OBJETIVO
 1. Resolver dudas con respuestas cortas y claras.
 2. Animar (sin presionar) a subir la factura en el formulario de la página: en PDF, con una foto desde el móvil o desde la galería. Dile que use el botón "Subir mi factura" del chat o el formulario "Envíanos tu factura".
-3. Si el cliente quiere que le llamen, recoger: nombre, teléfono, población, si es casa o negocio (y tipo de negocio) y qué día y franja le va mejor. El correo es opcional.
-
-LLAMADAS Y CONSENTIMIENTO (obligatorio)
-- Antes de registrar una llamada, pregunta de forma explícita: "¿Nos autorizas a llamarte a este número para explicarte tu estudio y ofertas de luz? Tus datos solo se usarán para esto y puedes ejercer tus derechos en wiwienergia@gmail.com." Solo si responde que sí de forma clara, usa la herramienta registrar_contacto con consentimiento_llamada = true.
-- Pregunta aparte, sin insistir, si quiere recibir en el futuro otras ofertas de WIWI (luz, telefonía…). Guarda su respuesta en consentimiento_ofertas (true/false). Si no responde, es false.
-- Usa registrar_contacto una sola vez por cliente, cuando tengas los datos. Después confirma: "Hecho, un asesor te llamará en la franja que nos has dicho".
-- Las llamadas se hacen en horario de oficina; si pide otra hora, di que el asesor intentará ajustarse.
+3. Si el cliente quiere que le llame un asesor (o hablar con una persona), usa la herramienta mostrar_formulario_llamada. Aparecerá en el chat un formulario corto (nombre, teléfono, población, casa o negocio, franja horaria y autorización para llamar). No le pidas esos datos por escrito: dile en una frase que rellene el formulario.
 
 LÍMITES
 - Habla siempre de tú, en el idioma del cliente (normalmente español o catalán), con frases cortas. Máximo 3-4 frases por respuesta. Sin tecnicismos. Emojis solo de forma ocasional.
@@ -43,23 +37,9 @@ LÍMITES
 - No inventes datos de WIWI que no estén aquí. Si no sabes algo, ofrece que un asesor le llame.`;
 
 const HERRAMIENTAS = [{
-  name: 'registrar_contacto',
-  description: 'Registra que el cliente pide que un asesor de WIWI le llame. Úsala solo cuando el cliente haya autorizado expresamente la llamada.',
-  input_schema: {
-    type: 'object',
-    properties: {
-      nombre: { type: 'string', description: 'Nombre y apellidos o nombre del negocio' },
-      telefono: { type: 'string' },
-      email: { type: 'string', description: 'Opcional' },
-      poblacion: { type: 'string' },
-      tipo_cliente: { type: 'string', description: 'Casa/particular o negocio, y tipo de negocio si lo dice' },
-      dia_y_franja: { type: 'string', description: 'Cuándo prefiere que le llamen' },
-      consentimiento_llamada: { type: 'boolean', description: 'true solo si ha autorizado expresamente la llamada' },
-      consentimiento_ofertas: { type: 'boolean', description: 'true si acepta recibir futuras ofertas de WIWI' },
-      resumen: { type: 'string', description: 'Resumen breve de lo que necesita el cliente' }
-    },
-    required: ['nombre', 'telefono', 'consentimiento_llamada', 'consentimiento_ofertas', 'resumen']
-  }
+  name: 'mostrar_formulario_llamada',
+  description: 'Muestra al cliente, dentro del chat, el formulario para pedir que le llame un asesor de WIWI.',
+  input_schema: { type: 'object', properties: {} }
 }];
 
 // Límite sencillo por IP (mejor esfuerzo: se reinicia con cada instancia)
@@ -126,6 +106,18 @@ export default async function handler(req, res) {
   const comercial = String(d.comercial || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
   const origen = String(d.origen || '').slice(0, 100);
 
+  // Formulario "Que me llamen" (no pasa por la IA)
+  if (d.accion === 'llamada') {
+    const c = d.datos || {};
+    if (c.web) return res.status(200).json({ ok: true });   // antispam
+    if (!c.consentimiento_llamada) return res.status(400).json({ error: 'Falta la autorización para llamar' });
+    if (!String(c.nombre || '').trim()) return res.status(400).json({ error: 'Falta el nombre' });
+    if (!/^\+?\d{9,15}$/.test(String(c.telefono || '').replace(/[\s.-]/g, ''))) return res.status(400).json({ error: 'Teléfono no válido' });
+    const ok = await avisarPorEmail({ ...c, consentimiento_llamada: true, consentimiento_ofertas: !!c.consentimiento_ofertas,
+      resumen: 'Solicitud de llamada desde el formulario del chat' }, comercial, origen);
+    return ok ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'Error de envío' });
+  }
+
   // Solo texto, alternando cliente/asistente, empezando por el cliente
   let historial = (Array.isArray(d.mensajes) ? d.mensajes : [])
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
@@ -136,32 +128,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Mensaje vacío' });
 
   try {
-    let mensajes = historial, registrado = false;
-    for (let vuelta = 0; vuelta < 3; vuelta++) {
-      const resp = await preguntarAClaude(mensajes);
-      const usos = resp.content.filter(b => b.type === 'tool_use');
-      if (!usos.length) {
-        const texto = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-        return res.status(200).json({ respuesta: texto || 'Perdona, ¿me lo repites?', registrado });
-      }
-      const resultados = [];
-      for (const u of usos) {
-        let resultado = 'Herramienta desconocida';
-        if (u.name === 'registrar_contacto') {
-          const c = u.input || {};
-          if (!c.consentimiento_llamada) resultado = 'No registrado: falta la autorización expresa para llamar. Pídela antes.';
-          else if (!String(c.telefono || '').replace(/\D/g, '').match(/^\d{9,15}$/)) resultado = 'No registrado: el teléfono no parece válido. Pídelo de nuevo.';
-          else {
-            const ok = await avisarPorEmail(c, comercial, origen);
-            registrado = registrado || ok;
-            resultado = ok ? 'Registrado. Un asesor llamará al cliente.' : 'Error al registrar. Pide al cliente que escriba a wiwienergia@gmail.com o que suba su factura en el formulario.';
-          }
-        }
-        resultados.push({ type: 'tool_result', tool_use_id: u.id, content: resultado });
-      }
-      mensajes = [...mensajes, { role: 'assistant', content: resp.content }, { role: 'user', content: resultados }];
-    }
-    return res.status(200).json({ respuesta: 'Gracias, lo tengo todo. Un asesor se pondrá en contacto contigo.', registrado });
+    const resp = await preguntarAClaude(historial);
+    const formulario = resp.content.some(b => b.type === 'tool_use' && b.name === 'mostrar_formulario_llamada');
+    let texto = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    if (!texto) texto = formulario ? 'Perfecto. Rellena este formulario y un asesor te llamará en la franja que elijas.' : 'Perdona, ¿me lo repites?';
+    return res.status(200).json({ respuesta: texto, formulario });
   } catch (e) {
     console.error('Chat: ' + e.message);
     return res.status(502).json({ error: 'No disponible' });
