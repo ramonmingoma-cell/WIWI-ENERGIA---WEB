@@ -51,6 +51,13 @@ const HERRAMIENTAS = [{
 // Memoria de conversaciones (mejor esfuerzo: se pierde si Vercel reinicia la función)
 const conversaciones = new Map();   // teléfono -> [{role, content}]
 const vistos = new Set();           // ids de mensajes ya procesados (Meta a veces repite)
+let ultimoAviso = 0;
+async function avisarError(etapa, detalle) {
+  console.error('WhatsApp [' + etapa + ']: ' + detalle);
+  if (Date.now() - ultimoAviso < 5 * 60_000) return;   // como mucho un aviso cada 5 min
+  ultimoAviso = Date.now();
+  try { await correo('⚠️ Error en el WhatsApp de WIWI (' + etapa + ')', '<p>Etapa: <b>' + esc(etapa) + '</b></p><p>Detalle: ' + esc(detalle) + '</p><p>' + fecha() + '</p>'); } catch {}
+}
 const esc = s => String(s ?? '').replace(/[<>&"]/g, '').slice(0, 500);
 const fecha = () => new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
 
@@ -75,7 +82,7 @@ async function enviarWhatsApp(phoneId, para, texto) {
     headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', to: para, type: 'text', text: { body: texto.slice(0, 4000) } })
   });
-  if (!r.ok) console.error('WhatsApp: envío ' + r.status + ': ' + (await r.text()).slice(0, 300));
+  if (!r.ok) await avisarError('enviar respuesta', r.status + ': ' + (await r.text()).slice(0, 300));
 }
 
 async function correo(asunto, html, adjuntos) {
@@ -169,7 +176,7 @@ async function procesarMensaje(m, phoneId, nombrePerfil) {
       conversaciones.set(tel, [...h, { role: 'user', content: '[El cliente ha enviado su factura]' }, { role: 'assistant', content: texto }].slice(-MAX_MENSAJES));
       return enviarWhatsApp(phoneId, tel, texto);
     } catch (e) {
-      console.error('WhatsApp: medio ' + e.message);
+      await avisarError('factura', e.message);
       return enviarWhatsApp(phoneId, tel, 'Perdona, no he podido abrir el archivo. Prueba a enviarlo de nuevo como foto o PDF, o súbelo en wiwienergia.es.');
     }
   }
@@ -186,13 +193,15 @@ export default async function handler(req, res) {
     return res.status(403).send('Token de verificación incorrecto');
   }
   if (req.method !== 'POST') return res.status(405).end();
+  if (!process.env.WHATSAPP_TOKEN || !process.env.ANTHROPIC_API_KEY) await avisarError('configuración', 'Falta WHATSAPP_TOKEN o ANTHROPIC_API_KEY en Vercel');
+  console.log('WhatsApp: llamada recibida de Meta');
 
   // 2) Mensajes entrantes
   let cuerpo;
   try {
     const raw = await leerCuerpo(req);
-    if (!firmaValida(raw, req.headers['x-hub-signature-256'])) { console.error('WhatsApp: firma no válida'); return res.status(401).end(); }
-    cuerpo = JSON.parse(raw.toString('utf8') || '{}');
+    if (!firmaValida(raw, req.headers['x-hub-signature-256'])) { await avisarError('firma', 'Firma no válida (revisa WHATSAPP_APP_SECRET)'); return res.status(401).end(); }
+    cuerpo = raw.length ? JSON.parse(raw.toString('utf8')) : (req.body && typeof req.body === 'object' ? req.body : {});
   } catch (e) {
     console.error('WhatsApp: cuerpo ilegible ' + e.message);
     return res.status(200).end();
@@ -206,7 +215,7 @@ export default async function handler(req, res) {
     for (const m of v.messages || []) {
       if (!phoneId || vistos.has(m.id)) continue;
       vistos.add(m.id); if (vistos.size > 2000) vistos.clear();
-      tareas.push(procesarMensaje(m, phoneId, perfil).catch(e => console.error('WhatsApp: ' + e.message)));
+      tareas.push(procesarMensaje(m, phoneId, perfil).catch(e => avisarError('procesar mensaje', e.message)));
     }
   }
   await Promise.all(tareas);
