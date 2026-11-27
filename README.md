@@ -10,7 +10,8 @@ El objetivo principal de **Wiwi Web** es actuar como punto de contacto inicial e
 
 1. **Presencia e información:** Presentar el proyecto Wiwi Energía de forma clara, transparente y accesible para que los usuarios conozcan qué hacemos.
 2. **Recepción de documentación (PDF):** Facilitar un formulario web donde los usuarios puedan adjuntar sus facturas o documentos en formato `.pdf`.
-3. **Estudio interno:** La web funciona exclusivamente como frontis de captación (sin procesos automatizados ni IA). Una vez recibido el archivo PDF, el equipo de Wiwi Energía lo revisa y realiza un estudio interno personalizado.
+3. **Estudio interno:** Una vez recibido el archivo PDF, el equipo de Wiwi Energía lo revisa y realiza un estudio interno personalizado.
+4. **Asistente virtual "Wi":** botón de chat (`api/chat.js`) que resuelve dudas con IA (Claude), anima a subir la factura y registra peticiones de llamada con consentimiento expreso, avisando por email. Necesita la variable de entorno `ANTHROPIC_API_KEY` en Vercel.
 
 ---
 

@@ -72,6 +72,27 @@ button:disabled{opacity:.6;cursor:wait}
   .fila{grid-template-columns:1fr}
   .legal{padding:16px 18px 0}
 }
+/* ===== Chat del asistente Wi ===== */
+.wi-abrir{position:fixed;right:18px;bottom:18px;z-index:50;width:auto;margin:0;display:flex;align-items:center;gap:8px;padding:13px 18px;border-radius:999px;font:800 15px Inter,system-ui,Arial,sans-serif}
+.wi-abrir svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wi-panel{position:fixed;right:18px;bottom:84px;z-index:51;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;box-shadow:var(--sombra);overflow:hidden}
+.wi-cab{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--borde);background:var(--caja)}
+.wi-cab b{display:block;font-size:15px}.wi-cab small{color:var(--gris);font-size:12px}
+.wi-cab .wi-av{width:34px;height:34px;border-radius:50%;background:var(--acento);display:grid;place-items:center;font-weight:800;color:var(--ac-texto)}
+.wi-cerrar{margin:0 0 0 auto;width:34px;height:34px;padding:0;border-radius:50%;background:transparent;color:var(--gris);box-shadow:none;font-size:20px;font-weight:400}
+.wi-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.wi-m{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.wi-m.bot{align-self:flex-start;background:var(--caja);border:1px solid var(--borde)}
+.wi-m.yo{align-self:flex-end;background:var(--acento);color:var(--ac-texto)}
+.wi-m.esc{color:var(--gris);font-style:italic}
+.wi-rap{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.wi-rap button{margin:0;width:auto;padding:7px 12px;font:700 13px Inter,system-ui,Arial,sans-serif;background:var(--op);color:var(--texto);border:1px solid var(--borde);box-shadow:none}
+.wi-rap button:hover{border-color:var(--icono);background:var(--op-h)}
+.wi-pie{display:flex;gap:8px;padding:10px;border-top:1px solid var(--borde)}
+.wi-pie input{flex:1;margin:0}
+.wi-pie button{margin:0;width:auto;padding:10px 16px;font-size:15px}
+.wi-legal{margin:0;padding:0 12px 10px;font-size:11px;color:var(--gris)}
+@media(max-width:600px){.wi-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.wi-abrir{right:12px;bottom:12px}}
 @media(max-width:340px){.botones{grid-template-columns:1fr}}
 @media(max-width:430px){.op{font-size:14px;padding:14px 4px}.op svg{width:30px;height:30px}}
 </style>
@@ -216,6 +237,64 @@ f.addEventListener('submit',async e=>{
   }catch{msg.textContent='No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.'}
   btn.disabled=false;
 });
+</script>
+
+<!-- ===== Chat del asistente Wi ===== -->
+<button type="button" class="wi-abrir" id="wiAbrir" aria-controls="wiPanel" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  <span>¿Hablamos?</span></button>
+<section class="wi-panel" id="wiPanel" role="dialog" aria-label="Chat con el asistente de WIWI Energía" hidden>
+  <div class="wi-cab"><span class="wi-av">Wi</span><div><b>Wi · WIWI Energía</b><small>Asistente virtual</small></div>
+    <button type="button" class="wi-cerrar" id="wiCerrar" aria-label="Cerrar chat">×</button></div>
+  <div class="wi-msgs" id="wiMsgs" aria-live="polite"></div>
+  <div class="wi-rap" id="wiRap">
+    <button type="button" data-a="factura">Subir mi factura</button>
+    <button type="button" data-t="Quiero que me llame un asesor">Que me llamen</button>
+    <button type="button" data-t="¿Cuánto cuesta el estudio?">¿Cuánto cuesta?</button>
+  </div>
+  <div class="wi-pie" id="wiForm">
+    <input id="wiTexto" maxlength="1200" placeholder="Escribe tu pregunta…" aria-label="Tu mensaje">
+    <button type="button" id="wiEnviar">Enviar</button>
+  </div>
+  <p class="wi-legal">Asistente automático. Tus datos solo se usan para atender tu consulta. <a href="#privacidad">Protección de datos</a></p>
+</section>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  const panel=$('wiPanel'),abrir=$('wiAbrir'),msgs=$('wiMsgs'),form=$('wiForm'),txt=$('wiTexto'),env=$('wiEnviar');
+  const hist=[];let ocupado=false;
+  const origen=(()=>{try{const p=new URLSearchParams(location.search);return['utm_source','utm_campaign'].map(k=>p.get(k)).filter(Boolean).join(' / ')}catch{return''}})();
+  function pinta(texto,quien){const d=document.createElement('div');d.className='wi-m '+quien;d.textContent=texto;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+  function abre(){panel.hidden=false;abrir.setAttribute('aria-expanded','true');
+    if(!msgs.children.length)pinta('¡Hola! Soy Wi, el asistente virtual de WIWI Energía. Te ayudo a saber si estás pagando de más en la luz. El estudio es gratuito y sin compromiso. ¿Es para tu casa o para un negocio?','bot');
+    if(matchMedia('(min-width:601px)').matches)txt.focus()}
+  function cierra(){panel.hidden=true;abrir.setAttribute('aria-expanded','false')}
+  abrir.onclick=()=>panel.hidden?abre():cierra();
+  $('wiCerrar').onclick=cierra;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cierra()});
+  async function manda(t){
+    t=t.trim();if(!t||ocupado)return;
+    ocupado=true;env.disabled=true;pinta(t,'yo');hist.push({role:'user',content:t});txt.value='';
+    const esp=pinta('Escribiendo…','bot esc');
+    try{
+      const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({mensajes:hist,comercial:(typeof comercial!=='undefined'?comercial:''),origen})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.respuesta)throw new Error(j.error||'');
+      esp.remove();pinta(j.respuesta,'bot');hist.push({role:'assistant',content:j.respuesta});
+    }catch(e){esp.remove();hist.pop();
+      pinta(e.message.includes('Demasiados')?e.message:'Ahora mismo no puedo responder. Puedes subir tu factura en el formulario o escribirnos a wiwienergia@gmail.com.','bot')}
+    ocupado=false;env.disabled=false;
+  }
+  env.onclick=()=>manda(txt.value);
+  txt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();manda(txt.value)}});
+  $('wiRap').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='factura'){if(matchMedia('(max-width:600px)').matches)cierra();
+      $('f').scrollIntoView({behavior:'smooth',block:'start'});
+      pinta('Perfecto: en el formulario "Envíanos tu factura" puedes subir el PDF, hacer una foto o elegirla de la galería. Si tienes dudas, aquí sigo.','bot');}
+    else manda(b.dataset.t)};
+  try{if(new URLSearchParams(location.search).get('chat')==='1')abre()}catch{}
+})();
 </script>
 </body>
 </html>
