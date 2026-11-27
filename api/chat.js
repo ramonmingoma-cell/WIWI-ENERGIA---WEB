@@ -102,7 +102,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   if (!process.env.ANTHROPIC_API_KEY) {
     console.error('Chat: falta ANTHROPIC_API_KEY');
-    return res.status(500).json({ error: 'Configuración incompleta' });
+    return res.status(500).json({ error: 'Configuración incompleta', detalle: 'Falta ANTHROPIC_API_KEY en Vercel' });
   }
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
   if (demasiadas(ip)) return res.status(429).json({ error: 'Demasiados mensajes. Espera un minuto.' });
@@ -140,6 +140,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ respuesta: texto, formulario });
   } catch (e) {
     console.error('Chat: ' + e.message);
-    return res.status(502).json({ error: 'No disponible' });
+    let detalle = e.message.slice(0, 40);
+    const m = e.message.match(/^Anthropic (\d+): (.*)$/s);
+    if (m) { try { detalle = 'Claude ' + m[1] + ': ' + (JSON.parse(m[2]).error?.message || '').slice(0, 160); } catch { detalle = 'Claude ' + m[1]; } }
+    return res.status(502).json({ error: 'No disponible', detalle });
   }
 }

@@ -321,10 +321,10 @@ f.addEventListener('submit',async e=>{
       const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({mensajes:hist,comercial:(typeof comercial!=='undefined'?comercial:''),origen})});
       const j=await r.json().catch(()=>({}));
-      if(!r.ok||!j.respuesta)throw new Error(j.error||'');
+      if(!r.ok||!j.respuesta)throw new Error(j.detalle?'['+j.detalle+']':(j.error||''));
       esp.remove();pinta(j.respuesta,'bot');hist.push({role:'assistant',content:j.respuesta});if(j.formulario)formLlamada();
     }catch(e){esp.remove();hist.pop();
-      pinta(e.message.includes('Demasiados')?e.message:'Ahora mismo no puedo responder. Puedes subir tu factura en el formulario o escribirnos a wiwienergia@gmail.com.','bot')}
+      pinta(e.message.includes('Demasiados')?e.message:'Ahora mismo no puedo responder. Puedes subir tu factura en el formulario o escribirnos a wiwienergia@gmail.com.'+(e.message.startsWith('[')?' '+e.message:''),'bot')}
     ocupado=false;env.disabled=false;
   }
   env.onclick=()=>manda(txt.value);
