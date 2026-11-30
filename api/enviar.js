@@ -56,7 +56,7 @@ export default async function handler(req, res) {
 Gracias por confiar en WIWI Energía. Hemos recibido tu factura correctamente.
 
 ¿Por qué 24-48 horas?
-Porque estudiamos cada factura con detalle (consumo, potencia y contrato actual) y buscamos, entre las ofertas de más de 50 comercializadoras, las que mejor encajan con tu caso. Trabajamos para autónomos, pymes y profesionales, y también para particulares.
+Porque estudiamos cada factura con detalle (consumo, potencia y contrato actual) y buscamos, las ofertas que mejor encajan con tu caso (en luz, entre más de 50 comercializadoras). Trabajamos para autónomos, pymes y profesionales, y también para particulares.
 
 ¿Quiénes somos?
 Somos asesores energéticos. No somos una comercializadora: no te vendemos la luz ni el gas, te ayudamos a comparar y entender las ofertas del mercado para que elijas con información. Somos Wiwi Soluciones Enycomblock 3.0 S.L., con sede en Sant Cugat del Vallès (Barcelona).
@@ -75,7 +75,7 @@ wiwienergia.es`;
 <h2 style="margin:0 0 12px;font-size:20px">Hemos recibido tu factura</h2>
 <p>Hola ${nombre},</p>
 <p>Gracias por confiar en <b>WIWI Energía</b>. Hemos recibido tu factura correctamente.</p>
-<p><b>¿Por qué 24-48 horas?</b><br>Porque estudiamos cada factura con detalle (consumo, potencia y contrato actual) y buscamos, entre las ofertas de más de 50 comercializadoras, las que mejor encajan con tu caso. Trabajamos para autónomos, pymes y profesionales, y también para particulares.</p>
+<p><b>¿Por qué 24-48 horas?</b><br>Porque estudiamos cada factura con detalle (consumo, potencia y contrato actual) y buscamos, las ofertas que mejor encajan con tu caso (en luz, entre más de 50 comercializadoras). Trabajamos para autónomos, pymes y profesionales, y también para particulares.</p>
 <p><b>¿Quiénes somos?</b><br>Somos asesores energéticos. No somos una comercializadora: no te vendemos la luz ni el gas, te ayudamos a comparar y entender las ofertas del mercado para que elijas con información. Somos Wiwi Soluciones Enycomblock 3.0 S.L., con sede en Sant Cugat del Vallès (Barcelona).</p>
 <p><b>¿Qué pasa ahora?</b><br>Te enviaremos las ofertas por este correo o por teléfono. Tú decides si alguna te interesa, sin compromiso.</p>
 <p><b>Un detalle útil:</b> las facturas se estudian por punto de suministro (CUPS). Si tienes más de un CUPS, respóndenos a este correo adjuntando una factura de cada uno.</p>
