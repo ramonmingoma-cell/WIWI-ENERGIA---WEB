@@ -16,29 +16,39 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow-x:hidden}
 a{color:var(--enlace)}
-.pagina{max-width:1240px;margin:0 auto;padding:28px 28px 8px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:22px 56px;align-items:start}
-.marca{grid-column:1;display:flex;align-items:center;gap:18px}
-.marca img{display:block;width:clamp(180px,18vw,264px);height:auto;border-radius:22px;box-shadow:var(--sombra-logo)}
+.cab{max-width:1600px;margin:0 auto;padding:18px clamp(18px,4vw,64px);display:flex;align-items:center;gap:28px}
+.cab img{display:block;width:clamp(96px,8vw,124px);height:auto;border-radius:18px;box-shadow:var(--sombra-logo)}
+.cab nav{display:flex;gap:26px;margin-left:auto}
+.cab nav a{color:var(--texto);text-decoration:none;font-weight:700;font-size:15px}
+.cab nav a:hover{color:var(--icono)}
+.cab .wa{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#25D366;color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 6px 18px rgba(37,211,102,.3)}
+.cab .wa svg{width:20px;height:20px;fill:#fff}
+.pagina{max-width:1600px;margin:0 auto;padding:8px clamp(18px,4vw,64px) 8px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"titular form" "video pasos" "faq faq";gap:36px clamp(32px,4vw,72px);align-items:start}
 .etiqueta{display:inline-block;border:1px solid var(--borde);background:var(--chip);color:var(--gris);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600}
-.titular{grid-column:1}
-h1{font-size:clamp(30px,3.5vw,46px);line-height:1.07;letter-spacing:-.028em;font-weight:800;margin:0 0 14px}
+.titular{grid-area:titular;align-self:center}
+h1{font-size:clamp(30px,3.2vw,52px);line-height:1.08;letter-spacing:-.028em;font-weight:800;margin:0 0 14px}
 h1 span{color:var(--naranja);text-shadow:var(--glow-naranja)}
 .sub{color:var(--gris);font-size:18px;margin:0 0 16px;max-width:36em}
 .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .chips li{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--texto);background:var(--chip);border:1px solid var(--borde);border-radius:999px;padding:6px 13px}
 .chips li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acento);box-shadow:0 0 10px var(--acento)}
-.video{grid-column:1;aspect-ratio:16/9;width:100%;border:1px dashed var(--borde);background:var(--tarjeta);border-radius:20px;display:grid;place-items:center;color:var(--gris);text-align:center;padding:16px;font-size:15px}
-.pasos{grid-column:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.video{grid-area:video;aspect-ratio:16/9;width:100%;border:1px dashed var(--borde);background:var(--tarjeta);border-radius:20px;display:grid;place-items:center;color:var(--gris);text-align:center;padding:16px;font-size:15px}
+.pasos{grid-area:pasos;display:grid;grid-template-columns:1fr;gap:14px;align-self:stretch;align-content:center}
+.pasos h2{font-size:22px;margin:0 0 2px}
+.pasos .paso{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.pasos .paso b{grid-row:1/3;margin:0}
+.pasos .paso h3{align-self:end}.pasos .paso p{align-self:start}
 .paso{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:16px 16px 14px}
 .paso b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acento);color:var(--ac-texto);font-weight:800;margin-bottom:8px}
 .paso h3{font-size:16px;margin:0 0 4px}
 .paso p{font-size:14px;color:var(--gris);margin:0}
-.faq{grid-column:1}
+.faq{grid-area:faq;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.faq h2{grid-column:1/-1}
 .faq h2{font-size:20px;margin:6px 0 8px}
 details{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:12px 16px;margin-bottom:8px}
 summary{cursor:pointer;font-weight:700}
 details p{margin:8px 0 0;color:var(--gris);font-size:15px}
-form{grid-column:2;grid-row:1/7;position:sticky;top:18px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:22px;padding:24px 26px;box-shadow:var(--sombra)}
+form{grid-area:form;background:var(--tarjeta);border:1px solid var(--borde);border-radius:22px;padding:24px 26px;box-shadow:var(--sombra)}
 h2{font-size:23px;letter-spacing:-.01em;margin:0 0 4px}
 .nota{margin:0 0 12px;color:var(--gris);font-size:14px}
 .asesor{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ac-texto);background:var(--acento);border-radius:999px;padding:3px 12px}
@@ -68,13 +78,13 @@ button:disabled{opacity:.6;cursor:wait}
 .op svg{width:34px;height:34px;stroke:var(--icono);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #fotos{font-weight:700;font-size:13px;color:var(--icono);margin:10px 0 0}
 .quitar{margin:8px 0 0;width:auto;padding:6px 16px;background:transparent;color:var(--gris);border:1px solid var(--borde);border-radius:999px;font-size:13px;font-weight:700;box-shadow:none}
-.legal{max-width:1240px;margin:26px auto 40px;padding:16px 28px 0;font-size:11.5px;line-height:1.6;color:var(--gris);border-top:1px solid var(--borde)}
+.legal{max-width:1600px;margin:26px auto 40px;padding:16px clamp(18px,4vw,64px) 0;font-size:11.5px;line-height:1.6;color:var(--gris);border-top:1px solid var(--borde)}
 .legal strong{color:var(--texto)}
 @media(max-width:900px){
-  .pagina{grid-template-columns:1fr;gap:16px;padding:18px 18px 4px}
-  .marca,.titular,.video,.pasos,.faq,form{grid-column:1;grid-row:auto}
-  .marca{order:1}.titular{order:2}form{order:3;position:static;padding:20px 18px}.video{order:4}.pasos{order:5}.faq{order:6}
-  .pasos{grid-template-columns:1fr}
+  .pagina{grid-template-columns:1fr;grid-template-areas:"titular" "form" "video" "pasos" "faq";gap:16px;padding:4px 18px 4px}
+  form{padding:20px 18px}
+  .faq{grid-template-columns:1fr}
+  .cab{padding:14px 18px}.cab nav{display:none}.cab .wa{margin-left:auto}
   .fila{grid-template-columns:1fr}
   .legal{padding:16px 18px 0}
 }
@@ -112,20 +122,25 @@ button:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
+<header class="cab">
+  <a href="#"><img src="logo-wiwi.png" alt="WI WI Energía" width="124" height="124"></a>
+  <nav aria-label="Secciones"><a href="#f">Sube tu factura</a><a href="#como">Cómo funciona</a><a href="#faq">Preguntas</a></nav>
+  <a class="wa" href="https://wa.me/34747001982?text=Hola%2C%20quiero%20saber%20cu%C3%A1nto%20puedo%20ahorrar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span>WhatsApp</span></a>
+</header>
 <main class="pagina">
-  <div class="marca"><img src="logo-wiwi.png" alt="WI WI Energía" width="180" height="180"></div>
   <section class="titular">
-    <h1>Compara tu factura de luz con <span>más de 50 comercializadoras</span> y ahorra también en tu gas natural</h1>
+    <h1>Compara tu factura de luz con <span>más de 50 comercializadoras</span> y ahorra también en tu factura de gas natural</h1>
     <p class="sub">Autónomos, comercios, pymes y también particulares. Sube tu última factura y te enviamos las mejores ofertas.</p>
     <ul class="chips"><li>Sin compromiso</li><li>Respuesta en 24-48 h</li><li>Datos protegidos</li></ul>
   </section>
   <div class="video">Aquí irá tu vídeo (sustituye este bloque por &lt;video&gt; o un enlace de YouTube)</div>
-  <section class="pasos" aria-label="Cómo funciona">
+  <section class="pasos" id="como" aria-label="Cómo funciona">
+    <h2>Cómo funciona</h2>
     <div class="paso"><b>1</b><h3>Sube tu factura</h3><p>En PDF o con una foto desde el móvil.</p></div>
     <div class="paso"><b>2</b><h3>La estudiamos</h3><p>Revisamos tu consumo y tu contrato actual.</p></div>
     <div class="paso"><b>3</b><h3>Recibes ofertas</h3><p>En 24-48 horas. Decides tú.</p></div>
   </section>
-  <section class="faq">
+  <section class="faq" id="faq">
     <h2>Preguntas frecuentes</h2>
     <details><summary>¿También estudiáis el gas natural?</summary><p>Sí. Además de la luz, buscamos la mejor oferta para tu gas natural. Si tienes las dos facturas, envía una factura de cada una (puedes repetir el formulario) y te preparamos las ofertas juntas.</p></details>
     <details><summary>¿Tengo que cambiar de compañía?</summary><p>No. Te enviamos las ofertas y eres tú quien decide si alguna te interesa.</p></details>
