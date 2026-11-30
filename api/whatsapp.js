@@ -23,8 +23,8 @@ ${QUE_HACE}
 
 TU OBJETIVO EN WHATSAPP
 1. Resolver dudas con respuestas cortas y claras.
-2. Pedir (sin presionar) que envíe aquí mismo una foto o el PDF de su última factura de la luz, con todas las páginas. Cuando la envíe, el sistema la recibe automáticamente y te avisa.
-3. Si quiere que le llame un asesor (o hablar con una persona), pide en uno o dos mensajes: nombre (o negocio), población, si es casa o negocio y qué día y franja le va mejor. Después pregunta de forma explícita: "¿Nos autorizas a llamarte a este número para explicarte tu estudio y ofertas de luz? Tus datos solo se usarán para esto y puedes ejercer tus derechos en wiwienergia@gmail.com." Solo si responde que sí claramente, usa registrar_llamada con consentimiento_llamada = true.
+2. Pedir (sin presionar) que envíe aquí mismo una foto o el PDF de su última factura de la luz y/o del gas natural, con todas las páginas (si tiene las dos, una de cada). Cuando la envíe, el sistema la recibe automáticamente y te avisa.
+3. Si quiere que le llame un asesor (o hablar con una persona), pide en uno o dos mensajes: nombre (o negocio), población, si es casa o negocio, si quiere revisar luz, gas natural o ambos, y qué día y franja le va mejor. Después pregunta de forma explícita: "¿Nos autorizas a llamarte a este número para explicarte tu estudio y ofertas de luz y gas? Tus datos solo se usarán para esto y puedes ejercer tus derechos en wiwienergia@gmail.com." Solo si responde que sí claramente, usa registrar_llamada con consentimiento_llamada = true.
 4. Pregunta aparte, sin insistir, si quiere recibir en el futuro otras ofertas de WIWI. Si no responde, es false.
 - Usa registrar_llamada una sola vez por cliente. Después confirma que un asesor le llamará.
 
@@ -39,6 +39,7 @@ const HERRAMIENTAS = [{
     properties: {
       nombre: { type: 'string' }, poblacion: { type: 'string' },
       tipo_cliente: { type: 'string', description: 'Casa o tipo de negocio' },
+      suministro: { type: 'string', description: 'Luz, Gas natural o Luz y gas natural' },
       dia_y_franja: { type: 'string' },
       consentimiento_llamada: { type: 'boolean' },
       consentimiento_ofertas: { type: 'boolean' },
@@ -140,7 +141,7 @@ async function responder(tel, nombrePerfil, textoCliente) {
           const ok = await correo(`Llamar a ${esc(c.nombre)} – ${esc(c.poblacion) || 'sin población'} (WhatsApp)`,
             `<p><b>Nueva solicitud de llamada por WhatsApp</b></p>
 <p>Nombre: ${esc(c.nombre)} (perfil WhatsApp: ${esc(nombrePerfil) || '-'})<br>Teléfono: +${esc(tel)}<br>
-Población: ${esc(c.poblacion) || '-'}<br>Tipo de cliente: ${esc(c.tipo_cliente) || '-'}<br>Cuándo llamar: ${esc(c.dia_y_franja) || '-'}</p>
+Población: ${esc(c.poblacion) || '-'}<br>Tipo de cliente: ${esc(c.tipo_cliente) || '-'}<br>Quiere revisar: ${esc(c.suministro) || '-'}<br>Cuándo llamar: ${esc(c.dia_y_franja) || '-'}</p>
 <p>Resumen: ${esc(c.resumen)}</p>
 <p><b>Consentimientos (${fecha()})</b><br>Autoriza la llamada: SÍ<br>Acepta futuras ofertas de WIWI: ${c.consentimiento_ofertas ? 'SÍ' : 'NO'}</p>`);
           res = ok ? 'Registrado. Un asesor llamará al cliente.' : 'Error al registrar. Pide que escriba a wiwienergia@gmail.com.';

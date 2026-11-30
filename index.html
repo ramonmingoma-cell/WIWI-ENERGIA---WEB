@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WI WI Energía · Ahorra en la factura de luz de tu negocio</title>
+<title>WI WI Energía · Ahorra en tus facturas de luz y gas natural</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--fondo:#f4f7f0;--tarjeta:#ffffff;--borde:#dbe3d3;--texto:#0f1a12;--gris:#4a5a4f;--campo:#ffffff;--chip:#ffffff;--caja:#f7faf3;--op:#ffffff;--op-h:#eefadb;--acento:#7CFC00;--ac-texto:#0b1a0b;--icono:#2f8f00;--naranja:#e85d00;--enlace:#1d6fdc;--sombra:0 18px 50px rgba(30,60,15,.12);--sombra-boton:0 6px 18px rgba(80,170,0,.35);--sombra-logo:0 6px 24px rgba(60,120,0,.25);--glow-naranja:none}
@@ -54,6 +54,12 @@ button:disabled{opacity:.6;cursor:wait}
 #msg{margin:12px 0 0;font-weight:700}
 .hp{position:absolute;left:-9999px}
 .caja-factura{border:1px solid var(--borde);background:var(--caja);border-radius:16px;padding:14px;text-align:center}
+.sumin{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+.sumin label{margin:0;display:flex}
+.sumin input{position:absolute;opacity:0;width:1px;height:1px}
+.sumin span{display:block;padding:7px 16px;border:1px solid var(--borde);border-radius:999px;background:var(--op);font-weight:700;font-size:14px;color:var(--texto);cursor:pointer}
+.sumin input:checked+span{background:var(--acento);border-color:var(--acento);color:var(--ac-texto)}
+.sumin input:focus-visible+span{outline:2px solid var(--enlace)}
 .caja-factura .titulo{font-weight:800;font-size:17px;margin:0}
 .caja-factura .max{margin:0 0 12px;color:var(--gris);font-size:13.5px}
 .botones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -109,7 +115,7 @@ button:disabled{opacity:.6;cursor:wait}
 <main class="pagina">
   <div class="marca"><img src="logo-wiwi.png" alt="WI WI Energía" width="180" height="180"></div>
   <section class="titular">
-    <h1>Compara la factura de luz de tu negocio con <span>más de 50 comercializadoras</span></h1>
+    <h1>Compara tus facturas de luz y gas natural con <span>más de 50 comercializadoras</span></h1>
     <p class="sub">Autónomos, comercios, pymes y también particulares. Sube tu última factura y te enviamos las mejores ofertas.</p>
     <ul class="chips"><li>Sin compromiso</li><li>Respuesta en 24-48 h</li><li>Datos protegidos</li></ul>
   </section>
@@ -121,6 +127,7 @@ button:disabled{opacity:.6;cursor:wait}
   </section>
   <section class="faq">
     <h2>Preguntas frecuentes</h2>
+    <details><summary>¿También estudiáis el gas natural?</summary><p>Sí. Estudiamos facturas de luz y de gas natural. Si tienes las dos, envía una factura de cada una (puedes repetir el formulario) y te preparamos las ofertas juntas.</p></details>
     <details><summary>¿Tengo que cambiar de compañía?</summary><p>No. Te enviamos las ofertas y eres tú quien decide si alguna te interesa.</p></details>
     <details><summary>¿Qué hacéis con mi factura?</summary><p>La estudiamos para prepararte ofertas y solo se envía a las comercializadoras necesarias. Puedes ver todos los detalles en la información de protección de datos, al final de la página.</p></details>
     <details><summary>¿Tengo que enviar una factura por cada local?</summary><p>Las facturas se estudian por punto de suministro (CUPS). Si tienes dos contadores o varios CUPS, envía una factura de cada uno, repitiendo el formulario. Si un mismo CUPS alimenta varios locales, con una factura es suficiente.</p></details>
@@ -130,7 +137,11 @@ button:disabled{opacity:.6;cursor:wait}
     <p class="nota">Revisión sin compromiso.</p>
     <span class="asesor" id="asesor" hidden>Asesor WIWI: <span id="asesorCod"></span></span>
     <div class="caja-factura">
-      <p class="titulo">Factura de la luz en PDF</p>
+      <div class="sumin" role="radiogroup" aria-label="Tipo de factura">
+        <label><input type="radio" name="suministro" value="Luz" checked><span>Luz</span></label>
+        <label><input type="radio" name="suministro" value="Gas natural"><span>Gas natural</span></label>
+      </div>
+      <p class="titulo" id="tituloFactura">Factura de la luz en PDF</p>
       <p class="max">(máximo 3 MB)</p>
       <div class="botones">
         <button type="button" class="op" id="subirArchivo">
@@ -168,7 +179,7 @@ button:disabled{opacity:.6;cursor:wait}
   <!-- Texto orientativo: debe revisarlo un gestor o abogado antes de publicar. Rellena los datos entre corchetes. -->
   <strong>Protección de datos.</strong><br>
   <strong>Responsable:</strong> Wiwi Soluciones Enycomblock 3.0 S.L., CIF B88970645, Carrer de Victor Hugo, 4, 08174 Sant Cugat del Vallès (Barcelona), correo wiwienergia@gmail.com.<br>
-  <strong>Finalidad:</strong> estudiar tu factura y enviarte ofertas de suministro eléctrico.<br>
+  <strong>Finalidad:</strong> estudiar tu factura y enviarte ofertas de suministro de electricidad y gas natural.<br>
   <strong>Base legal:</strong> tu consentimiento, que puedes retirar en cualquier momento.<br>
   <strong>Destinatarios:</strong> las comercializadoras necesarias para preparar tu oferta.<br>
   <strong>Conservación:</strong> solo el tiempo necesario para preparar y gestionar tu oferta.<br>
@@ -198,6 +209,8 @@ function reducir(file){return new Promise((ok,ko)=>{
   img.onerror=ko;img.src=url})}
 
 const pdfIn=document.getElementById('pdf');
+const sumin=()=>(document.querySelector('input[name=suministro]:checked')||{}).value||'Luz';
+document.querySelectorAll('input[name=suministro]').forEach(r=>r.onchange=()=>{document.getElementById('tituloFactura').textContent=sumin()==='Luz'?'Factura de la luz en PDF':'Factura del gas natural en PDF'});
 function pintarFotos(){
   const arch=pdfIn.files[0];
   info.textContent=fotos.length?('Páginas añadidas: '+fotos.length+'. Pulsa "Otra foto" o "Galería" si hay más páginas.'):(arch?('Archivo: '+arch.name):'');
@@ -238,7 +251,7 @@ f.addEventListener('submit',async e=>{
   btn.disabled=true;msg.textContent='Enviando…';
   try{
     const res=await fetch('/api/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      nombre:nombre.value,email:email.value,tel:tel.value,tipo:tipo.value,consentimiento:ok.checked,web:web.value,comercial:comercial,
+      nombre:nombre.value,email:email.value,tel:tel.value,tipo:tipo.value,suministro:sumin(),consentimiento:ok.checked,web:web.value,comercial:comercial,
       archivo:{nombre:nombreArchivo,contenido:b64}})});
     if(!res.ok)throw new Error();
     f.reset();fotos=[];pintarFotos();msg.textContent='Factura recibida. Te contestaremos en 24-48 horas.';
@@ -274,7 +287,7 @@ f.addEventListener('submit',async e=>{
   const origen=(()=>{try{const p=new URLSearchParams(location.search);return['utm_source','utm_campaign'].map(k=>p.get(k)).filter(Boolean).join(' / ')}catch{return''}})();
   function pinta(texto,quien){const d=document.createElement('div');d.className='wi-m '+quien;d.textContent=texto;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
   function abre(){panel.hidden=false;abrir.setAttribute('aria-expanded','true');
-    if(!msgs.children.length)pinta('¡Hola! Soy Wi, el asistente virtual de WIWI Energía. Te ayudo a saber si estás pagando de más en la luz. El estudio es gratuito y sin compromiso. ¿Es para tu casa o para un negocio?','bot');
+    if(!msgs.children.length)pinta('¡Hola! Soy Wi, el asistente virtual de WIWI Energía. Te ayudo a saber si estás pagando de más en la luz o el gas. El estudio es gratuito y sin compromiso. ¿Es para tu casa o para un negocio?','bot');
     if(matchMedia('(min-width:601px)').matches)txt.focus()}
   function cierra(){panel.hidden=true;abrir.setAttribute('aria-expanded','false')}
   abrir.onclick=()=>panel.hidden?abre():cierra();
@@ -290,9 +303,10 @@ f.addEventListener('submit',async e=>{
       '<select name="tipo_cliente"><option value="">Es para…</option><option>Casa</option><option>Bar o restaurante</option><option>Comercio</option><option>Taller o industria</option><option>Oficina o despacho</option><option>Otro negocio</option></select></div>'+
       '<div class="wi-2"><select name="dia"><option value="">Día</option><option>Hoy</option><option>Mañana</option><option>Cualquier día</option></select>'+
       '<select name="franja"><option value="">Franja</option><option>9:00-11:00</option><option>11:00-13:00</option><option>13:00-15:00</option><option>16:00-18:00</option><option>18:00-20:00</option></select></div>'+
+      '<select name="suministro"><option value="Luz">Quiero revisar: luz</option><option value="Gas natural">Quiero revisar: gas natural</option><option value="Luz y gas natural">Quiero revisar: luz y gas</option></select>'+
       '<input name="email" type="email" placeholder="Correo (opcional)" autocomplete="email" maxlength="120">'+
       '<input name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
-      '<label class="wi-chk"><input type="checkbox" name="consentimiento_llamada"><span>Autorizo a WIWI Energía a llamarme a este número para explicarme mi estudio y ofertas de luz. <a href="#privacidad">Protección de datos</a></span></label>'+
+      '<label class="wi-chk"><input type="checkbox" name="consentimiento_llamada"><span>Autorizo a WIWI Energía a llamarme a este número para explicarme mi estudio y ofertas de luz y gas. <a href="#privacidad">Protección de datos</a></span></label>'+
       '<label class="wi-chk"><input type="checkbox" name="consentimiento_ofertas"><span>Quiero recibir futuras ofertas de WIWI (opcional).</span></label>'+
       '<p class="wi-err" hidden></p><button type="button">Pedir llamada</button>';
     msgs.appendChild(f);msgs.scrollTop=msgs.scrollHeight;
@@ -305,7 +319,7 @@ f.addEventListener('submit',async e=>{
       try{
         const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'llamada',
           comercial:(typeof comercial!=='undefined'?comercial:''),origen,datos:{nombre:v('nombre').value,telefono:tel,poblacion:v('poblacion').value,
-          tipo_cliente:v('tipo_cliente').value,dia_y_franja:[v('dia').value,v('franja').value].filter(Boolean).join(', '),email:v('email').value,web:v('web').value,
+          tipo_cliente:v('tipo_cliente').value,suministro:v('suministro').value,dia_y_franja:[v('dia').value,v('franja').value].filter(Boolean).join(', '),email:v('email').value,web:v('web').value,
           consentimiento_llamada:true,consentimiento_ofertas:v('consentimiento_ofertas').checked}})});
         if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error([j.error,j.detalle].filter(Boolean).join(' – '))}
         f.remove();const t='¡Hecho! Un asesor te llamará'+(v('franja').value?' en la franja que has elegido':'')+'. Si quieres adelantar el estudio, sube tu factura en el formulario de la página.';

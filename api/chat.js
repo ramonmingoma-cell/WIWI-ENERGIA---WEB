@@ -18,7 +18,7 @@ ${QUE_HACE}
 TU OBJETIVO
 1. Resolver dudas con respuestas cortas y claras.
 2. Animar (sin presionar) a subir la factura en el formulario de la página: en PDF, con una foto desde el móvil o desde la galería. Dile que use el botón "Subir mi factura" del chat o el formulario "Envíanos tu factura".
-3. Si el cliente quiere que le llame un asesor (o hablar con una persona), usa la herramienta mostrar_formulario_llamada. Aparecerá en el chat un formulario corto (nombre, teléfono, población, casa o negocio, franja horaria y autorización para llamar). No le pidas esos datos por escrito: dile en una frase que rellene el formulario.
+3. Si el cliente quiere que le llame un asesor (o hablar con una persona), usa la herramienta mostrar_formulario_llamada. Aparecerá en el chat un formulario corto (nombre, teléfono, población, casa o negocio, luz o gas, franja horaria y autorización para llamar). No le pidas esos datos por escrito: dile en una frase que rellene el formulario.
 
 ${LIMITES}`;
 
@@ -55,6 +55,7 @@ async function avisarPorEmail(c, comercial, origen) {
       html: `<p><b>Nueva solicitud de llamada desde el chat de wiwienergia.es</b></p>
 <p>Nombre: ${esc(c.nombre)}<br>Teléfono: ${esc(c.telefono)}<br>Correo: ${esc(c.email) || '-'}<br>
 Población: ${esc(c.poblacion) || '-'}<br>Tipo de cliente: ${esc(c.tipo_cliente) || '-'}<br>
+Quiere revisar: ${esc(c.suministro) || '-'}<br>
 Cuándo llamar: ${esc(c.dia_y_franja) || '-'}<br>Comercial: ${comercial || 'directo'}<br>Origen: ${esc(origen) || 'web'}</p>
 <p>Resumen: ${esc(c.resumen)}</p>
 <p><b>Consentimientos (${fecha})</b><br>Autoriza la llamada: ${c.consentimiento_llamada ? 'SÍ' : 'NO'}<br>

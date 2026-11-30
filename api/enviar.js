@@ -21,6 +21,7 @@ export default async function handler(req, res) {
   }
 
   const esc = s => String(s).replace(/[<>&"]/g, '');
+  const sumin = ['Luz', 'Gas natural'].includes(d.suministro) ? d.suministro : 'Luz';
   const com = String(d.comercial || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);   // código del comercial (?c=ana)
   const FROM = process.env.EMAIL_FROM || 'WIWI Energía <onboarding@resend.dev>';
   const headers = { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' };
@@ -33,8 +34,8 @@ export default async function handler(req, res) {
       from: FROM,
       to: [process.env.EMAIL_DESTINO],
       reply_to: d.email,
-      subject: `Nueva factura: ${esc(d.nombre)} (${esc(d.tipo)})` + (com ? ` [${com}]` : ''),
-      html: `<p>Nombre: ${esc(d.nombre)}<br>Tipo: ${esc(d.tipo)}<br>Correo: ${esc(d.email)}<br>Teléfono: ${esc(d.tel)}<br>Comercial: ${com || 'directo'}</p><p>Consentimiento aceptado: sí</p>`,
+      subject: `Nueva factura de ${sumin.toLowerCase()}: ${esc(d.nombre)} (${esc(d.tipo)})` + (com ? ` [${com}]` : ''),
+      html: `<p>Suministro: <b>${sumin}</b><br>Nombre: ${esc(d.nombre)}<br>Tipo: ${esc(d.tipo)}<br>Correo: ${esc(d.email)}<br>Teléfono: ${esc(d.tel)}<br>Comercial: ${com || 'directo'}</p><p>Consentimiento aceptado: sí</p>`,
       attachments: [{ filename: esc(d.archivo.nombre), content: d.archivo.contenido }]
     })
   });
@@ -58,7 +59,7 @@ Gracias por confiar en WIWI Energía. Hemos recibido tu factura correctamente.
 Porque estudiamos cada factura con detalle (consumo, potencia y contrato actual) y buscamos, entre las ofertas de más de 50 comercializadoras, las que mejor encajan con tu caso. Trabajamos para autónomos, pymes y profesionales, y también para particulares.
 
 ¿Quiénes somos?
-Somos asesores energéticos. No somos una comercializadora: no te vendemos la luz, te ayudamos a comparar y entender las ofertas del mercado para que elijas con información. Somos Wiwi Soluciones Enycomblock 3.0 S.L., con sede en Sant Cugat del Vallès (Barcelona).
+Somos asesores energéticos. No somos una comercializadora: no te vendemos la luz ni el gas, te ayudamos a comparar y entender las ofertas del mercado para que elijas con información. Somos Wiwi Soluciones Enycomblock 3.0 S.L., con sede en Sant Cugat del Vallès (Barcelona).
 
 ¿Qué pasa ahora?
 Te enviaremos las ofertas por este correo o por teléfono. Tú decides si alguna te interesa, sin compromiso.
@@ -75,7 +76,7 @@ wiwienergia.es`;
 <p>Hola ${nombre},</p>
 <p>Gracias por confiar en <b>WIWI Energía</b>. Hemos recibido tu factura correctamente.</p>
 <p><b>¿Por qué 24-48 horas?</b><br>Porque estudiamos cada factura con detalle (consumo, potencia y contrato actual) y buscamos, entre las ofertas de más de 50 comercializadoras, las que mejor encajan con tu caso. Trabajamos para autónomos, pymes y profesionales, y también para particulares.</p>
-<p><b>¿Quiénes somos?</b><br>Somos asesores energéticos. No somos una comercializadora: no te vendemos la luz, te ayudamos a comparar y entender las ofertas del mercado para que elijas con información. Somos Wiwi Soluciones Enycomblock 3.0 S.L., con sede en Sant Cugat del Vallès (Barcelona).</p>
+<p><b>¿Quiénes somos?</b><br>Somos asesores energéticos. No somos una comercializadora: no te vendemos la luz ni el gas, te ayudamos a comparar y entender las ofertas del mercado para que elijas con información. Somos Wiwi Soluciones Enycomblock 3.0 S.L., con sede en Sant Cugat del Vallès (Barcelona).</p>
 <p><b>¿Qué pasa ahora?</b><br>Te enviaremos las ofertas por este correo o por teléfono. Tú decides si alguna te interesa, sin compromiso.</p>
 <p><b>Un detalle útil:</b> las facturas se estudian por punto de suministro (CUPS). Si tienes más de un CUPS, respóndenos a este correo adjuntando una factura de cada uno.</p>
 <p style="color:#4a5a4f;font-size:13px">Tus datos: usamos tu factura solo para preparar tu oferta. Puedes ejercer tus derechos (acceso, rectificación, supresión y otros) respondiendo a este correo.</p>
